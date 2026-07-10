@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "packageId": "finlab_daily_adjusted_prices",
-  "generatedAt": "2026-06-06",
+  "generatedAt": "2026-07-10",
   "source": "FinLab adjusted close tables",
   "methodology": {
     "returnBasis": "adjusted_close",
@@ -38,7 +38,7 @@
     {
       "name": "tw_etf_adj_close",
       "path": "market_data/finlab_daily/tw_etf_adj_close.csv",
-      "rows": 4696,
+      "rows": 4723,
       "columns": [
         "0050",
         "006208",
@@ -49,13 +49,13 @@
         "00692"
       ],
       "start_date": "2007-04-23",
-      "end_date": "2026-06-01",
+      "end_date": "2026-07-09",
       "missing_symbols": []
     },
     {
       "name": "us_etf_adj_close",
       "path": "market_data/finlab_daily/us_etf_adj_close.csv",
-      "rows": 2617,
+      "rows": 2643,
       "columns": [
         "SPY",
         "VOO",
@@ -70,13 +70,13 @@
         "EEM"
       ],
       "start_date": "2016-01-04",
-      "end_date": "2026-06-01",
+      "end_date": "2026-07-09",
       "missing_symbols": []
     },
     {
       "name": "world_index_adj_close",
       "path": "market_data/finlab_daily/world_index_adj_close.csv",
-      "rows": 2845,
+      "rows": 2874,
       "columns": [
         "000001.SS",
         "399001.SZ",
@@ -115,7 +115,7 @@
         "^XAX"
       ],
       "start_date": "2015-07-06",
-      "end_date": "2026-06-01",
+      "end_date": "2026-07-10",
       "missing_symbols": []
     }
   ],
@@ -124,31 +124,31 @@
       "file": "market_data/sp500.csv",
       "sourceGroup": "us_etf",
       "symbol": "SPY",
-      "rows": 2617
+      "rows": 2643
     },
     {
       "file": "market_data/nasdaq.csv",
       "sourceGroup": "us_etf",
       "symbol": "QQQ",
-      "rows": 2617
+      "rows": 2643
     },
     {
       "file": "market_data/vt.csv",
       "sourceGroup": "us_etf",
       "symbol": "VT",
-      "rows": 2617
+      "rows": 2643
     },
     {
       "file": "market_data/tw0050.csv",
       "sourceGroup": "tw_etf",
       "symbol": "0050",
-      "rows": 4691
+      "rows": 4718
     },
     {
       "file": "market_data/high_dividend.csv",
       "sourceGroup": "tw_etf",
       "symbol": "0056",
-      "rows": 4524
+      "rows": 4551
     }
   ]
 }

@@ -167,6 +167,19 @@ class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
                 },
               ),
             ],
+            if (returnProfiles?.calibratedThrough != null) ...[
+              const SizedBox(height: 24),
+              Center(
+                child: Text(
+                  'Historical presets calibrated through: ${returnProfiles!.calibratedThrough}\n歷史數據最後更新：${returnProfiles.calibratedThrough}',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                    fontSize: 11,
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),
