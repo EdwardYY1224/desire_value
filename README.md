@@ -29,7 +29,7 @@ The app uses an offline, bundled market-data profile package instead of calling 
 Current bundled ETF data is calibrated through:
 
 ```text
-2026-06-01
+2026-07-09
 ```
 
 Bundled asset:
@@ -85,7 +85,7 @@ The current web preview build is served at:
 http://127.0.0.1:8087/
 ```
 
-Android/iOS project folders are present. Android SDK/JDK are configured locally for debug APK builds. iOS builds require macOS/Xcode.
+The current focus is the web/PWA build. Native `android/` and `ios/` project folders are not checked into the repo; regenerate them with `flutter create .` when a mobile build is needed (Android SDK/JDK required for APK, macOS/Xcode for iOS).
 
 ## Verification
 

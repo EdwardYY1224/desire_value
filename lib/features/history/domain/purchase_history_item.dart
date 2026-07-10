@@ -1,6 +1,5 @@
 import 'package:desire_value/features/calculator/domain/future_value_simulation.dart';
 import 'package:desire_value/features/calculator/domain/purchase_category.dart';
-import 'package:desire_value/features/calculator/domain/purchase_purpose.dart';
 
 class PurchaseHistoryItem {
   const PurchaseHistoryItem({
@@ -8,8 +7,6 @@ class PurchaseHistoryItem {
     required this.productName,
     required this.categoryId,
     required this.categoryName,
-    this.purposeId,
-    this.purposeName,
     required this.price,
     required this.presetName,
     required this.annualReturn,
@@ -28,8 +25,6 @@ class PurchaseHistoryItem {
   final String productName;
   final String categoryId;
   final String categoryName;
-  final String? purposeId;
-  final String? purposeName;
   final double price;
   final String presetName;
   final double annualReturn;
@@ -78,8 +73,6 @@ class PurchaseHistoryItem {
       'productName': productName,
       'categoryId': categoryId,
       'categoryName': categoryName,
-      'purposeId': purposeId,
-      'purposeName': purposeName,
       'price': price,
       'presetName': presetName,
       'annualReturn': annualReturn,
@@ -108,8 +101,6 @@ class PurchaseHistoryItem {
       productName: productName,
       categoryId: categoryId ?? this.categoryId,
       categoryName: categoryName ?? this.categoryName,
-      purposeId: purposeId,
-      purposeName: purposeName,
       price: price,
       presetName: presetName,
       annualReturn: annualReturn,
@@ -129,16 +120,12 @@ class PurchaseHistoryItem {
     final categoryId =
         json['categoryId'] as String? ?? defaultPurchaseCategoryId;
     final category = purchaseCategoryById(categoryId);
-    final purposeId = json['purposeId'] as String?;
-    final purpose = purposeId == null ? null : purchasePurposeById(purposeId);
 
     return PurchaseHistoryItem(
       id: json['id'] as String,
       productName: json['productName'] as String? ?? '',
       categoryId: category.id,
       categoryName: json['categoryName'] as String? ?? category.label,
-      purposeId: purpose?.id,
-      purposeName: json['purposeName'] as String? ?? purpose?.label,
       price: (json['price'] as num).toDouble(),
       presetName: json['presetName'] as String? ?? 'Unknown',
       annualReturn: (json['annualReturn'] as num).toDouble(),

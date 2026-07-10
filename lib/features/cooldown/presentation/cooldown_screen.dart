@@ -7,7 +7,6 @@ import 'package:desire_value/features/calculator/domain/historical_estimate.dart
 import 'package:desire_value/features/history/application/history_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:desire_value/core/notifications/notification_service.dart';
 import 'package:go_router/go_router.dart';
 
 class CooldownScreen extends ConsumerWidget {
@@ -40,10 +39,7 @@ class CooldownScreen extends ConsumerWidget {
             category: category,
             simulation: displayEstimate?.simulation ?? simulation,
           );
-    final isSupportiveCategory = switch (category.id) {
-      'daily' || 'health' || 'work' || 'replace_broken' || 'practical' => true,
-      _ => false,
-    };
+    final isSupportiveCategory = category.id == 'practical';
 
     return Scaffold(
       appBar: AppBar(
@@ -156,21 +152,10 @@ class CooldownScreen extends ConsumerWidget {
     int hours,
     DisplayEstimate? displayEstimate,
   ) async {
-    // 1. Request notification permissions
-    await NotificationService.requestPermissions();
-
     final calculator = ref.read(calculatorProvider);
-    final notificationId = DateTime.now().millisecondsSinceEpoch ~/ 1000;
 
-    // 2. Schedule the timezone-aware cooldown reminder
-    await NotificationService.scheduleCooldownReminder(
-      id: notificationId,
-      productName: calculator.productName,
-      price: calculator.price,
-      hours: hours,
-    );
-
-    // 3. Save cooldown to history
+    // Save the cooldown to local history. The end time is recorded on the
+    // item, and the history screen surfaces when it is due to revisit.
     await ref
         .read(historyControllerProvider.notifier)
         .saveCurrent(

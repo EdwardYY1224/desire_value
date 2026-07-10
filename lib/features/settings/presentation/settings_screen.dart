@@ -2,10 +2,8 @@ import 'package:desire_value/features/calculator/domain/future_value_calculator.
 import 'package:desire_value/features/calculator/domain/future_value_simulation.dart';
 import 'package:desire_value/features/calculator/domain/investment_preset.dart';
 import 'package:desire_value/features/calculator/domain/purchase_category.dart';
-import 'package:desire_value/features/premium/application/premium_controller.dart';
 import 'package:desire_value/features/settings/application/settings_controller.dart';
 import 'package:desire_value/features/settings/domain/app_settings.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -42,11 +40,6 @@ class _SettingsForm extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.read(settingsControllerProvider.notifier);
-    final premiumState = ref.watch(premiumControllerProvider);
-    final isPremium = premiumState.maybeWhen(
-      data: (state) => state.isPremium,
-      orElse: () => false,
-    );
 
     return ListView(
       padding: const EdgeInsets.all(20),
@@ -111,29 +104,6 @@ class _SettingsForm extends ConsumerWidget {
             settings.copyWith(showHistoricalData: value),
           ),
         ),
-        if (!kReleaseMode) ...[
-          const SizedBox(height: 24),
-          const Divider(),
-          const SizedBox(height: 16),
-          Text(
-            'Developer Settings',
-            style: Theme.of(
-              context,
-            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 8),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Unlock Premium (Buy me a coffee)'),
-            subtitle: const Text(
-              'Manually simulate unlocking the premium features & hiding donation cards.',
-            ),
-            value: isPremium,
-            onChanged: (value) {
-              ref.read(premiumControllerProvider.notifier).setPremiumStatus(value);
-            },
-          ),
-        ],
       ],
     );
   }

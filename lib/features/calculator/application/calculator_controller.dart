@@ -8,7 +8,7 @@ class CalculatorState {
   const CalculatorState({
     this.productName = '',
     this.priceInput = '',
-    this.selectedCategoryId = defaultPurchaseCategoryId,
+    this.selectedCategoryId = '',
     this.selectedPresetId = 'sp500',
     this.selectedPresetIds = const ['sp500'],
     this.selectedHorizonMonths = 120,
@@ -35,6 +35,12 @@ class CalculatorState {
 
   PurchaseCategory get selectedCategory =>
       purchaseCategoryById(selectedCategoryId);
+
+  /// Whether the user has explicitly picked a purchase reason. The app starts
+  /// with no reason selected so it never pre-labels a purchase (e.g. as an
+  /// impulse buy) before the user has said anything.
+  bool get hasSelectedCategory =>
+      purchaseCategories.any((category) => category.id == selectedCategoryId);
 
   double get price {
     final normalized = priceInput.replaceAll(',', '').trim();
@@ -193,7 +199,11 @@ class CalculatorController extends Notifier<CalculatorState> {
       selectedPresetId: presetId,
       selectedPresetIds: [presetId],
       selectedHorizonMonths: horizonMonths,
-      selectedCategoryId: categoryId,
+      // An empty saved default means "no preselected reason" — keep the
+      // current (unselected) state rather than forcing a category.
+      selectedCategoryId: categoryId.isEmpty
+          ? state.selectedCategoryId
+          : categoryId,
     );
   }
 }

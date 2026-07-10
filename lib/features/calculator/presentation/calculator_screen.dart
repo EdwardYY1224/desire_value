@@ -15,8 +15,6 @@ import 'package:desire_value/features/calculator/domain/return_profile.dart';
 import 'package:desire_value/features/calculator/domain/suggested_purchase_action.dart';
 import 'package:desire_value/features/calculator/presentation/widgets/growth_chart.dart';
 import 'package:desire_value/features/history/application/history_controller.dart';
-import 'package:desire_value/features/premium/application/premium_controller.dart';
-import 'package:desire_value/features/premium/presentation/widgets/buy_me_coffee_card.dart';
 import 'package:desire_value/features/settings/application/settings_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -32,22 +30,9 @@ class CalculatorScreen extends ConsumerStatefulWidget {
 
 class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
   bool _appliedSettings = false;
-  bool _coffeeDismissed = false;
 
   @override
   Widget build(BuildContext context) {
-    final historyCount = ref
-        .watch(historyControllerProvider)
-        .maybeWhen(data: (items) => items.length, orElse: () => 0);
-    final premiumState = ref
-        .watch(premiumControllerProvider)
-        .maybeWhen(data: (state) => state, orElse: () => null);
-    final showCoffeeCard =
-        !_coffeeDismissed &&
-        premiumState != null &&
-        !premiumState.isPremium &&
-        historyCount >= 5;
-
     final calculator = ref.watch(calculatorProvider);
     final simulations = calculator.simulations;
     final returnProfiles = ref
@@ -133,19 +118,23 @@ class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
                       baselineSimulation: primarySimulation!,
                       comparisonSimulations: comparisonSimulations,
                       displayEstimate: displayEstimate,
-                      suggestedAction: actionService.build(
-                        category: calculator.selectedCategory,
-                        simulation: displaySimulation,
-                      ),
+                      suggestedAction: calculator.hasSelectedCategory
+                          ? actionService.build(
+                              category: calculator.selectedCategory,
+                              simulation: displaySimulation,
+                            )
+                          : null,
                       primaryMessage: messageService.buildPrimaryMessage(
                         productName: calculator.productName,
                         simulation: displaySimulation,
                       ),
-                      supportMessage: messageService.buildSupportMessage(
-                        productName: calculator.productName,
-                        category: calculator.selectedCategory,
-                        simulation: displaySimulation,
-                      ),
+                      supportMessage: calculator.hasSelectedCategory
+                          ? messageService.buildSupportMessage(
+                              productName: calculator.productName,
+                              category: calculator.selectedCategory,
+                              simulation: displaySimulation,
+                            )
+                          : null,
                       navalReflection: navalReflectionService
                           .buildResultShortline(
                             productName: calculator.productName,
@@ -161,16 +150,6 @@ class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
               calculator: calculator,
               returnProfile: activeReturnProfile,
             ),
-            if (showCoffeeCard) ...[
-              const SizedBox(height: 16),
-              BuyMeCoffeeCard(
-                onDismiss: () {
-                  setState(() {
-                    _coffeeDismissed = true;
-                  });
-                },
-              ),
-            ],
             if (returnProfiles?.calibratedThrough != null) ...[
               const SizedBox(height: 24),
               Center(
@@ -199,7 +178,8 @@ class _InputPanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.read(calculatorProvider.notifier);
-    final selectedCategory = calculator.selectedCategory;
+    final selectedCategory =
+        calculator.hasSelectedCategory ? calculator.selectedCategory : null;
 
     return Card(
       child: Padding(
@@ -254,7 +234,7 @@ class _InputPanel extends ConsumerWidget {
               runSpacing: 8,
               children: [
                 for (final preset in investmentPresets)
-                  ChoiceChip(
+                  FilterChip(
                     label: Text(preset.name),
                     selected: calculator.selectedPresetIds.contains(preset.id),
                     onSelected: (_) => controller.togglePreset(preset.id),
@@ -419,11 +399,20 @@ class _ReturnQuickChip extends ConsumerWidget {
 class _CategoryNote extends StatelessWidget {
   const _CategoryNote({required this.category});
 
-  final PurchaseCategory category;
+  /// When null, no reason has been selected yet and a neutral prompt is shown
+  /// instead of any category-specific framing.
+  final PurchaseCategory? category;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final category = this.category;
+    final icon = category == null
+        ? Icons.help_outline_rounded
+        : _categoryIcon(category.id);
+    final text = category == null
+        ? '選一個最貼近的購買動機，下面就會給出對應的建議。/ Pick the closest reason to get a tailored suggestion.'
+        : category.description;
 
     return Container(
       width: double.infinity,
@@ -436,15 +425,11 @@ class _CategoryNote extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            _categoryIcon(category.id),
-            size: 18,
-            color: colorScheme.primary,
-          ),
+          Icon(icon, size: 18, color: colorScheme.primary),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              category.description,
+              text,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
                 height: 1.3,
@@ -527,29 +512,27 @@ class _MonthlyCompoundCard extends ConsumerWidget {
     final growth = futureValue - totalContributed;
 
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.savings_rounded,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'Monthly compound calculator',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
+      clipBehavior: Clip.antiAlias,
+      child: ExpansionTile(
+        leading: Icon(
+          Icons.savings_rounded,
+          color: Theme.of(context).colorScheme.primary,
+        ),
+        title: Text(
+          'Monthly compound calculator',
+          style: Theme.of(
+            context,
+          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+        ),
+        subtitle: Text(
+          'What if you invested this monthly instead?',
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        children: [
             Text(
               'Use the same ETF and horizon to estimate a monthly investing habit.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -618,7 +601,6 @@ class _MonthlyCompoundCard extends ConsumerWidget {
             ],
           ],
         ),
-      ),
     );
   }
 }
@@ -689,9 +671,9 @@ class _ResultPanel extends ConsumerWidget {
   final FutureValueSimulation baselineSimulation;
   final List<FutureValueSimulation> comparisonSimulations;
   final DisplayEstimate displayEstimate;
-  final SuggestedPurchaseAction suggestedAction;
+  final SuggestedPurchaseAction? suggestedAction;
   final String primaryMessage;
-  final String supportMessage;
+  final String? supportMessage;
   final NavalReflection navalReflection;
   final ReturnProfile? returnProfile;
   final bool showHistoricalData;
@@ -700,6 +682,7 @@ class _ResultPanel extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final calculator = ref.watch(calculatorProvider);
     final history = ref.read(historyControllerProvider.notifier);
+    final hasCategory = calculator.hasSelectedCategory;
     final category = calculator.selectedCategory;
     final cooldownLabel = _cooldownLabel(category.id);
     final simulation = displayEstimate.simulation;
@@ -727,10 +710,11 @@ class _ResultPanel extends ConsumerWidget {
               spacing: 8,
               runSpacing: 8,
               children: [
-                Chip(
-                  avatar: Icon(_categoryIcon(category.id), size: 18),
-                  label: Text(category.label),
-                ),
+                if (hasCategory)
+                  Chip(
+                    avatar: Icon(_categoryIcon(category.id), size: 18),
+                    label: Text(category.label),
+                  ),
                 Chip(label: Text(simulation.selectedHorizonLabel)),
                 Chip(
                   label: Text(
@@ -814,59 +798,86 @@ class _ResultPanel extends ConsumerWidget {
                 height: 1.25,
               ),
             ),
-            const SizedBox(height: 8),
-            Text(supportMessage, style: Theme.of(context).textTheme.bodyMedium),
+            if (supportMessage != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                supportMessage!,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ],
             const SizedBox(height: 14),
-            _SuggestedActionCard(action: suggestedAction),
+            if (suggestedAction != null)
+              _SuggestedActionCard(action: suggestedAction!)
+            else
+              const _PickReasonPrompt(),
             const SizedBox(height: 12),
             _BilingualReflectionCard(reflection: navalReflection),
             const SizedBox(height: 16),
+            if (!hasCategory) ...[
+              Text(
+                '選一個購買動機後即可記錄決定。/ Pick a reason above to save a decision.',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 10),
+            ],
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
                 FilledButton.icon(
-                  onPressed: () async {
-                    await history.saveCurrent(
-                      calculator: calculator,
-                      displayedSimulation: simulation,
-                      suggestedAction: suggestedAction,
-                      estimateMode: displayEstimate.mode.id,
-                      historicalReturn: displayEstimate.selectedTrailingReturn,
-                      decision: 'bought',
-                    );
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Bought decision saved.')),
-                      );
-                    }
-                  },
+                  onPressed: hasCategory
+                      ? () async {
+                          await history.saveCurrent(
+                            calculator: calculator,
+                            displayedSimulation: simulation,
+                            suggestedAction: suggestedAction,
+                            estimateMode: displayEstimate.mode.id,
+                            historicalReturn:
+                                displayEstimate.selectedTrailingReturn,
+                            decision: 'bought',
+                          );
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Bought decision saved.'),
+                              ),
+                            );
+                          }
+                        }
+                      : null,
                   icon: const Icon(Icons.shopping_bag_rounded),
                   label: const Text('Bought'),
                 ),
                 OutlinedButton.icon(
-                  onPressed: () => context.push('/cooldown'),
+                  onPressed: hasCategory
+                      ? () => context.push('/cooldown')
+                      : null,
                   icon: const Icon(Icons.hourglass_bottom_rounded),
                   label: Text(cooldownLabel),
                 ),
                 OutlinedButton.icon(
-                  onPressed: () async {
-                    await history.saveCurrent(
-                      calculator: calculator,
-                      displayedSimulation: simulation,
-                      suggestedAction: suggestedAction,
-                      estimateMode: displayEstimate.mode.id,
-                      historicalReturn: displayEstimate.selectedTrailingReturn,
-                      decision: 'not_buying',
-                    );
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Skipped decision saved.'),
-                        ),
-                      );
-                    }
-                  },
+                  onPressed: hasCategory
+                      ? () async {
+                          await history.saveCurrent(
+                            calculator: calculator,
+                            displayedSimulation: simulation,
+                            suggestedAction: suggestedAction,
+                            estimateMode: displayEstimate.mode.id,
+                            historicalReturn:
+                                displayEstimate.selectedTrailingReturn,
+                            decision: 'not_buying',
+                          );
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Skipped decision saved.'),
+                              ),
+                            );
+                          }
+                        }
+                      : null,
                   icon: const Icon(Icons.do_not_disturb_on_rounded),
                   label: const Text('Skip'),
                 ),
@@ -1020,6 +1031,40 @@ class _SuggestedActionCard extends StatelessWidget {
   }
 }
 
+class _PickReasonPrompt extends StatelessWidget {
+  const _PickReasonPrompt();
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.help_outline_rounded, color: colorScheme.primary),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              '選一個購買動機，就會出現對應的行動建議。/ Pick a reason above to get a suggested action.',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                height: 1.3,
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _BilingualReflectionCard extends StatelessWidget {
   const _BilingualReflectionCard({required this.reflection});
 
@@ -1107,22 +1152,12 @@ class _EstimateModeNote extends StatelessWidget {
 
 IconData _categoryIcon(String categoryId) {
   switch (categoryId) {
-    case 'daily':
+    case 'practical':
       return Icons.shopping_basket_rounded;
-    case 'health':
-      return Icons.favorite_rounded;
-    case 'work':
-      return Icons.school_rounded;
-    case 'replace_broken':
-      return Icons.build_circle_rounded;
     case 'experience':
       return Icons.local_activity_rounded;
     case 'reward_self':
       return Icons.card_giftcard_rounded;
-    case 'limited_time_hype':
-      return Icons.local_offer_rounded;
-    case 'luxury':
-      return Icons.diamond_rounded;
     case 'impulse':
     default:
       return Icons.bolt_rounded;
@@ -1131,16 +1166,11 @@ IconData _categoryIcon(String categoryId) {
 
 String _cooldownLabel(String categoryId) {
   switch (categoryId) {
-    case 'daily':
-    case 'health':
-    case 'work':
-    case 'replace_broken':
+    case 'practical':
       return 'Review later';
     case 'experience':
     case 'reward_self':
       return 'Think it over';
-    case 'luxury':
-    case 'limited_time_hype':
     case 'impulse':
     default:
       return 'Wait';

@@ -581,8 +581,6 @@ class _HistoryTile extends ConsumerWidget {
               runSpacing: 8,
               children: [
                 Chip(label: Text(item.categoryName)),
-                if (item.purposeName != null)
-                  Chip(label: Text(item.purposeName!)),
                 Chip(label: Text(item.presetName)),
                 Chip(label: Text(MoneyFormatter.percent(item.annualReturn))),
                 Chip(label: Text(item.decisionLabel)),
@@ -752,11 +750,7 @@ String _cooldownStatusText(PurchaseHistoryItem item) {
 }
 
 String _skipReflection(PurchaseCategory category) {
-  if (category.id == 'daily' ||
-      category.id == 'health' ||
-      category.id == 'work' ||
-      category.id == 'replace_broken' ||
-      category.id == 'practical') {
+  if (category.id == 'practical') {
     return 'Skipped for now. You can come back if this need becomes clearer.';
   }
   if (category.id == 'experience' || category.id == 'reward_self') {

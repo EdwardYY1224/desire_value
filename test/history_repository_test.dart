@@ -14,8 +14,6 @@ void main() {
         id: 'older',
         productName: 'Shoes',
         categoryId: 'daily',
-        purposeId: 'replace_broken',
-        purposeName: 'Replace broken item',
         categoryName: 'Daily need',
         price: 3200,
         presetName: 'SPY',
@@ -28,8 +26,6 @@ void main() {
         id: 'newer',
         productName: 'Headphones',
         categoryId: 'impulse',
-        purposeId: 'emotional_spending',
-        purposeName: 'Emotional spending',
         categoryName: 'Emotional spending',
         price: 7490,
         presetName: 'QQQ',
@@ -57,7 +53,6 @@ void main() {
       expect(loaded.first.estimateMode, 'historical');
       expect(loaded.first.historicalReturn, 0.12);
       expect(loaded.first.horizonLabel, '3 months');
-      expect(loaded.first.purposeName, 'Emotional spending');
       expect(loaded.first.categoryName, 'Emotional spending');
     });
 
@@ -75,8 +70,6 @@ void main() {
       final loaded = await repository.load();
 
       expect(loaded.single.categoryId, 'impulse');
-      expect(loaded.single.purposeId, isNull);
-      expect(loaded.single.purposeName, isNull);
       expect(loaded.single.categoryName, 'Impulse / 衝動購物');
       expect(loaded.single.horizonMonths, 120);
       expect(loaded.single.decision, 'saved');

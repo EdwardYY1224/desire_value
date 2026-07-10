@@ -50,8 +50,6 @@ class HistoryController extends AsyncNotifier<List<PurchaseHistoryItem>> {
       productName: calculator.productName.trim(),
       categoryId: calculator.selectedCategory.id,
       categoryName: calculator.selectedCategory.label,
-      purposeId: null,
-      purposeName: null,
       price: calculator.price,
       presetName: effectiveSimulation.preset.name,
       annualReturn: storedReturn,

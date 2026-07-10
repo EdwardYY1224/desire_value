@@ -1,12 +1,11 @@
 import 'package:desire_value/features/calculator/domain/future_value_calculator.dart';
 import 'package:desire_value/features/calculator/domain/investment_preset.dart';
-import 'package:desire_value/features/calculator/domain/purchase_category.dart';
 
 class AppSettings {
   const AppSettings({
     this.defaultPresetId = 'sp500',
     this.defaultHorizonMonths = 120,
-    this.defaultCategoryId = defaultPurchaseCategoryId,
+    this.defaultCategoryId = '',
     this.showHistoricalData = true,
   });
 
@@ -30,8 +29,9 @@ class AppSettings {
   }
 
   bool get hasValidDefaults {
+    // The default category is optional (empty means "no preselected reason"),
+    // so only the preset and horizon defaults are validated here.
     return FutureValueCalculator.horizons.contains(defaultHorizonMonths) &&
-        investmentPresets.any((preset) => preset.id == defaultPresetId) &&
-        purchaseCategories.any((category) => category.id == defaultCategoryId);
+        investmentPresets.any((preset) => preset.id == defaultPresetId);
   }
 }
