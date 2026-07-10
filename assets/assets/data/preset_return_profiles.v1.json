@@ -1,0 +1,277 @@
+{
+  "schemaVersion": 1,
+  "packageId": "preset_return_profiles",
+  "generatedAt": "2026-06-06",
+  "calibratedThrough": "2026-06-01",
+  "updateCadence": "quarterly",
+  "methodology": {
+    "returnBasis": "total_return_or_adjusted_close",
+    "calculation": "CAGR and max drawdown are calculated from dividend/split-adjusted price series when source data is available.",
+    "fallback": "The app must continue to use built-in annualReturnAssumption values when calibrated metrics are unavailable.",
+    "productUse": "Long-term reflection estimates only. Not investment advice and not guaranteed returns."
+  },
+  "profiles": [
+    {
+      "id": "sp500",
+      "name": "SPY.US",
+      "proxy": "SPY adjusted close or S&P 500 Total Return Index",
+      "sourcePriority": [
+        "licensed total return index",
+        "SPY adjusted close"
+      ],
+      "annualReturnAssumption": 0.08,
+      "calibrationStatus": "calibrated",
+      "metrics": {
+        "sourceFile": "market_data/sp500.csv",
+        "startDate": "2016-01-04",
+        "endDate": "2026-06-01",
+        "observations": 2617,
+        "fullPeriodCagr": 0.136111,
+        "cagr5y": 0.125696,
+        "cagr10y": 0.136914,
+        "cagr20y": null,
+        "trailingReturns": {
+          "3M": 0.10576,
+          "6M": 0.115057,
+          "1Y": 0.286992,
+          "3Y": 0.798255,
+          "5Y": 0.807468,
+          "10Y": 2.607457
+        },
+        "annualizedReturns": {
+          "3M": 0.477916,
+          "6M": 0.244283,
+          "1Y": 0.285444,
+          "3Y": 0.215993,
+          "5Y": 0.125696,
+          "10Y": 0.136914
+        },
+        "maxDrawdowns": {
+          "3M": -0.079271,
+          "6M": -0.091331,
+          "1Y": -0.091331,
+          "3Y": -0.189989,
+          "5Y": -0.253606,
+          "10Y": -0.341047
+        },
+        "maxDrawdown": -0.341047
+      }
+    },
+    {
+      "id": "nasdaq",
+      "name": "QQQ.US",
+      "proxy": "QQQ adjusted close or Nasdaq total return index",
+      "sourcePriority": [
+        "licensed total return index",
+        "QQQ adjusted close"
+      ],
+      "annualReturnAssumption": 0.1,
+      "calibrationStatus": "calibrated",
+      "metrics": {
+        "sourceFile": "market_data/nasdaq.csv",
+        "startDate": "2016-01-04",
+        "endDate": "2026-06-01",
+        "observations": 2617,
+        "fullPeriodCagr": 0.201971,
+        "cagr5y": 0.174181,
+        "cagr10y": 0.21009,
+        "cagr20y": null,
+        "trailingReturns": {
+          "3M": 0.22304,
+          "6M": 0.203461,
+          "1Y": 0.430795,
+          "3Y": 1.109997,
+          "5Y": 1.231657,
+          "10Y": 5.730766
+        },
+        "annualizedReturns": {
+          "3M": 1.186567,
+          "6M": 0.450162,
+          "1Y": 0.428353,
+          "3Y": 0.282535,
+          "5Y": 0.174181,
+          "10Y": 0.21009
+        },
+        "maxDrawdowns": {
+          "3M": -0.085911,
+          "6M": -0.118347,
+          "1Y": -0.121884,
+          "3Y": -0.228833,
+          "5Y": -0.356172,
+          "10Y": -0.356172
+        },
+        "maxDrawdown": -0.356172
+      }
+    },
+    {
+      "id": "vt",
+      "name": "VT.US",
+      "proxy": "VT adjusted close",
+      "sourcePriority": [
+        "VT adjusted close"
+      ],
+      "annualReturnAssumption": 0.07,
+      "calibrationStatus": "calibrated",
+      "metrics": {
+        "sourceFile": "market_data/vt.csv",
+        "startDate": "2016-01-04",
+        "endDate": "2026-06-01",
+        "observations": 2617,
+        "fullPeriodCagr": 0.103986,
+        "cagr5y": 0.089546,
+        "cagr10y": 0.104404,
+        "cagr20y": null,
+        "trailingReturns": {
+          "3M": 0.072781,
+          "6M": 0.13108,
+          "1Y": 0.285564,
+          "3Y": 0.697709,
+          "5Y": 0.535334,
+          "10Y": 1.699115
+        },
+        "annualizedReturns": {
+          "3M": 0.31388,
+          "6M": 0.280424,
+          "1Y": 0.284025,
+          "3Y": 0.192899,
+          "5Y": 0.089546,
+          "10Y": 0.104404
+        },
+        "maxDrawdowns": {
+          "3M": -0.09233,
+          "6M": -0.098852,
+          "1Y": -0.098852,
+          "3Y": -0.167863,
+          "5Y": -0.279777,
+          "10Y": -0.344956
+        },
+        "maxDrawdown": -0.344956
+      }
+    },
+    {
+      "id": "tw0050",
+      "name": "0050.TW",
+      "proxy": "0050.TW adjusted close or reconstructed total return from price and distributions",
+      "sourcePriority": [
+        "0050.TW adjusted close",
+        "TWSE price plus distribution reconstruction"
+      ],
+      "annualReturnAssumption": 0.07,
+      "calibrationStatus": "calibrated",
+      "metrics": {
+        "sourceFile": "market_data/tw0050.csv",
+        "startDate": "2007-04-23",
+        "endDate": "2026-06-01",
+        "observations": 4691,
+        "fullPeriodCagr": 0.14621,
+        "cagr5y": 0.286476,
+        "cagr10y": 0.247127,
+        "cagr20y": null,
+        "trailingReturns": {
+          "3M": 0.300062,
+          "6M": 0.73966,
+          "1Y": 1.397149,
+          "3Y": 2.642635,
+          "5Y": 2.523171,
+          "10Y": 8.098614
+        },
+        "annualizedReturns": {
+          "3M": 1.742593,
+          "6M": 2.037946,
+          "1Y": 1.381538,
+          "3Y": 0.538494,
+          "5Y": 0.286476,
+          "10Y": 0.247127
+        },
+        "maxDrawdowns": {
+          "3M": -0.108441,
+          "6M": -0.108441,
+          "1Y": -0.108441,
+          "3Y": -0.27485,
+          "5Y": -0.33957,
+          "10Y": -0.33957
+        },
+        "maxDrawdown": -0.557528
+      }
+    },
+    {
+      "id": "high_dividend",
+      "name": "0056.TW",
+      "proxy": "Selected high-dividend ETF adjusted close",
+      "sourcePriority": [
+        "selected ETF adjusted close",
+        "price plus distribution reconstruction"
+      ],
+      "annualReturnAssumption": 0.05,
+      "calibrationStatus": "calibrated",
+      "metrics": {
+        "sourceFile": "market_data/high_dividend.csv",
+        "startDate": "2007-12-26",
+        "endDate": "2026-06-01",
+        "observations": 4524,
+        "fullPeriodCagr": 0.10296,
+        "cagr5y": 0.185193,
+        "cagr10y": 0.171156,
+        "cagr20y": null,
+        "trailingReturns": {
+          "3M": 0.319119,
+          "6M": 0.510711,
+          "1Y": 0.674386,
+          "3Y": 1.334531,
+          "5Y": 1.338275,
+          "10Y": 3.853474
+        },
+        "annualizedReturns": {
+          "3M": 1.900414,
+          "6M": 1.288724,
+          "1Y": 0.667949,
+          "3Y": 0.326494,
+          "5Y": 0.185193,
+          "10Y": 0.171156
+        },
+        "maxDrawdowns": {
+          "3M": -0.078431,
+          "6M": -0.078431,
+          "1Y": -0.078431,
+          "3Y": -0.268934,
+          "5Y": -0.268934,
+          "10Y": -0.268934
+        },
+        "maxDrawdown": -0.543636
+      }
+    },
+    {
+      "id": "savings",
+      "name": "Savings account",
+      "proxy": "Manual savings-rate assumption",
+      "sourcePriority": [
+        "manual policy assumption"
+      ],
+      "annualReturnAssumption": 0.015,
+      "calibrationStatus": "manual_assumption",
+      "metrics": null
+    },
+    {
+      "id": "bitcoin",
+      "name": "Bitcoin",
+      "proxy": "BTC-USD close",
+      "sourcePriority": [
+        "BTC-USD close"
+      ],
+      "annualReturnAssumption": 0.15,
+      "calibrationStatus": "pending_source_data",
+      "metrics": null
+    },
+    {
+      "id": "custom",
+      "name": "Custom",
+      "proxy": "User-defined annual return",
+      "sourcePriority": [
+        "user input"
+      ],
+      "annualReturnAssumption": 0.08,
+      "calibrationStatus": "user_defined",
+      "metrics": null
+    }
+  ]
+}
