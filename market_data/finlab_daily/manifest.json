@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "packageId": "finlab_daily_adjusted_prices",
+  "generatedAt": "2026-06-06",
+  "source": "FinLab adjusted close tables",
+  "methodology": {
+    "returnBasis": "adjusted_close",
+    "currency": "native",
+    "fxTreatment": "none",
+    "dividendTreatment": "Use FinLab adjusted close / restored price series as source-provided total-return proxy.",
+    "appRuntime": "Do not call FinLab from the Flutter app. Review and bundle derived assets only."
+  },
+  "configuredSymbols": {
+    "twEtfs": {
+      "0050": "Yuanta Taiwan 50",
+      "006208": "Fubon Taiwan 50",
+      "0056": "Yuanta Taiwan Dividend Plus",
+      "00878": "Cathay Taiwan ESG High Dividend",
+      "00713": "Yuanta Taiwan High Dividend Low Volatility",
+      "00919": "Capital TIP Customized Taiwan Select High Dividend",
+      "00692": "Fubon TWSE Corporate Governance 100"
+    },
+    "usEtfs": {
+      "SPY": "SPDR S&P 500 ETF Trust",
+      "VOO": "Vanguard S&P 500 ETF",
+      "IVV": "iShares Core S&P 500 ETF",
+      "QQQ": "Invesco QQQ Trust",
+      "VTI": "Vanguard Total Stock Market ETF",
+      "VT": "Vanguard Total World Stock ETF",
+      "ACWI": "iShares MSCI ACWI ETF",
+      "DIA": "SPDR Dow Jones Industrial Average ETF Trust",
+      "IWM": "iShares Russell 2000 ETF",
+      "EFA": "iShares MSCI EAFE ETF",
+      "EEM": "iShares MSCI Emerging Markets ETF"
+    }
+  },
+  "exports": [
+    {
+      "name": "tw_etf_adj_close",
+      "path": "market_data/finlab_daily/tw_etf_adj_close.csv",
+      "rows": 4696,
+      "columns": [
+        "0050",
+        "006208",
+        "0056",
+        "00878",
+        "00713",
+        "00919",
+        "00692"
+      ],
+      "start_date": "2007-04-23",
+      "end_date": "2026-06-01",
+      "missing_symbols": []
+    },
+    {
+      "name": "us_etf_adj_close",
+      "path": "market_data/finlab_daily/us_etf_adj_close.csv",
+      "rows": 2617,
+      "columns": [
+        "SPY",
+        "VOO",
+        "IVV",
+        "QQQ",
+        "VTI",
+        "VT",
+        "ACWI",
+        "DIA",
+        "IWM",
+        "EFA",
+        "EEM"
+      ],
+      "start_date": "2016-01-04",
+      "end_date": "2026-06-01",
+      "missing_symbols": []
+    },
+    {
+      "name": "world_index_adj_close",
+      "path": "market_data/finlab_daily/world_index_adj_close.csv",
+      "rows": 2845,
+      "columns": [
+        "000001.SS",
+        "399001.SZ",
+        "IMOEX.ME",
+        "^AORD",
+        "^AXJO",
+        "^BFX",
+        "^BSESN",
+        "^BUK100P",
+        "^BVSP",
+        "^DJI",
+        "^FCHI",
+        "^FTSE",
+        "^GDAXI",
+        "^GSPC",
+        "^GSPTSE",
+        "^HSI",
+        "^IPSA",
+        "^IXIC",
+        "^JKSE",
+        "^JN0U.JO",
+        "^KLSE",
+        "^KS11",
+        "^MERV",
+        "^MXX",
+        "^N100",
+        "^N225",
+        "^NYA",
+        "^NZ50",
+        "^RUT",
+        "^STI",
+        "^STOXX50E",
+        "^TA125.TA",
+        "^TWII",
+        "^VIX",
+        "^XAX"
+      ],
+      "start_date": "2015-07-06",
+      "end_date": "2026-06-01",
+      "missing_symbols": []
+    }
+  ],
+  "presetExports": [
+    {
+      "file": "market_data/sp500.csv",
+      "sourceGroup": "us_etf",
+      "symbol": "SPY",
+      "rows": 2617
+    },
+    {
+      "file": "market_data/nasdaq.csv",
+      "sourceGroup": "us_etf",
+      "symbol": "QQQ",
+      "rows": 2617
+    },
+    {
+      "file": "market_data/vt.csv",
+      "sourceGroup": "us_etf",
+      "symbol": "VT",
+      "rows": 2617
+    },
+    {
+      "file": "market_data/tw0050.csv",
+      "sourceGroup": "tw_etf",
+      "symbol": "0050",
+      "rows": 4691
+    },
+    {
+      "file": "market_data/high_dividend.csv",
+      "sourceGroup": "tw_etf",
+      "symbol": "0056",
+      "rows": 4524
+    }
+  ]
+}
