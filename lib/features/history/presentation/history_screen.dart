@@ -755,7 +755,8 @@ String _skipReflection(PurchaseCategory category) {
   if (category.id == 'daily' ||
       category.id == 'health' ||
       category.id == 'work' ||
-      category.id == 'replace_broken') {
+      category.id == 'replace_broken' ||
+      category.id == 'practical') {
     return 'Skipped for now. You can come back if this need becomes clearer.';
   }
   if (category.id == 'experience' || category.id == 'reward_self') {

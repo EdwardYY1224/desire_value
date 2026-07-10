@@ -50,56 +50,10 @@ class SuggestedPurchaseActionService {
     final isVeryLargePurchase = price >= 30000;
 
     switch (category.id) {
-      case 'replace_broken':
-        if (isVeryLargePurchase) {
-          return _compareAlternatives(
-            'Replacing something broken is legitimate, but this amount deserves a durability and price comparison.',
-          );
-        }
-        return _buyIfRealNeed(
-          'A replacement purchase is reasonable when the old item no longer does its job.',
-        );
-      case 'limited_time_hype':
-        if (hasMeaningfulOpportunityCost) {
-          return _skipForNow(
-            'A deadline or trend is doing a lot of the persuading, so waiting keeps the choice yours.',
-          );
-        }
-        return _wait24Hours(
-          'A sale is useful only if the item was already worth buying before the deadline appeared.',
-        );
-      case 'impulse':
-        if (isLargePurchase || hasMeaningfulOpportunityCost) {
-          return _skipForNow(
-            'The purchase is tied to mood and the tradeoff is meaningful, so giving it space protects the decision.',
-          );
-        }
-        return _wait24Hours(
-          'Let the mood pass first; tomorrow can decide whether this still matters.',
-        );
-      case 'reward_self':
-        if (isVeryLargePurchase) {
-          return _wait24Hours(
-            'A reward can be valid, but this one is large enough to revisit tomorrow.',
-          );
-        }
-        if (isLargePurchase || hasMeaningfulOpportunityCost) {
-          return _compareAlternatives(
-            'A reward can be valid; compare timing and budget before turning it into a yes.',
-          );
-        }
-        return _buyIfRealNeed(
-          'A planned reward can be reasonable when it fits your budget and does not become the default response to stress.',
-        );
-      default:
-        break;
-    }
-
-    switch (category.id) {
-      case 'daily':
+      case 'practical':
         if (price <= 300 && !hasMeaningfulOpportunityCost) {
           return _buyNow(
-            'This is a small daily-use purchase; if it is needed today, buying now is reasonable.',
+            'This is a small practical purchase; if it is needed today, buying now is reasonable.',
           );
         }
         if (isLargePurchase || hasMeaningfulOpportunityCost) {
@@ -108,25 +62,7 @@ class SuggestedPurchaseActionService {
           );
         }
         return _buyIfRealNeed(
-          'Daily-use purchases are reasonable when they solve a real need and fit the current budget.',
-        );
-      case 'health':
-        if (isVeryLargePurchase) {
-          return _compareAlternatives(
-            'Health can be worth paying for, but a large cost deserves a second quote, plan check, or timing review.',
-          );
-        }
-        return _buyIfRealNeed(
-          'If this protects health, sleep, mobility, or recovery, the purchase can be a rational use of money.',
-        );
-      case 'work':
-        if (isLargePurchase || hasMeaningfulOpportunityCost) {
-          return _compareAlternatives(
-            'If this improves work or learning, compare options and expected use before committing.',
-          );
-        }
-        return _buyIfRealNeed(
-          'Work and learning tools are worth buying when they will be used soon and often.',
+          'Practical purchases are reasonable when they solve a real need and fit the current budget.',
         );
       case 'experience':
         if (isVeryLargePurchase) {
@@ -142,18 +78,29 @@ class SuggestedPurchaseActionService {
         return _buyIfRealNeed(
           'Experiences can be good purchases when they are intentional, budgeted, and not just escape spending.',
         );
-      case 'luxury':
+      case 'reward_self':
+        if (isVeryLargePurchase) {
+          return _wait24Hours(
+            'A reward can be valid, but this one is large enough to revisit tomorrow.',
+          );
+        }
+        if (isLargePurchase || hasMeaningfulOpportunityCost) {
+          return _compareAlternatives(
+            'A reward can be valid; compare timing and budget before turning it into a yes.',
+          );
+        }
+        return _buyIfRealNeed(
+          'A planned reward can be reasonable when it fits your budget and does not become the default response to stress.',
+        );
+      case 'impulse':
+      default:
         if (isLargePurchase || hasMeaningfulOpportunityCost) {
           return _skipForNow(
-            'This is optional and the future-value tradeoff is meaningful, so waiting keeps more freedom.',
+            'The purchase is tied to mood and the tradeoff is meaningful, so giving it space protects the decision.',
           );
         }
         return _wait24Hours(
-          'Luxury can be enjoyable, but waiting one day helps separate lasting taste from a passing pull.',
-        );
-      default:
-        return _wait24Hours(
-          'A one-day pause is enough to see whether this is still a real want after the first spark fades.',
+          'Let the mood pass first; tomorrow can decide whether this still matters.',
         );
     }
   }

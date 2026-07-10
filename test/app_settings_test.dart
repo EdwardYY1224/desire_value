@@ -7,7 +7,7 @@ void main() {
       const settings = AppSettings(
         defaultPresetId: 'sp500',
         defaultHorizonMonths: 120,
-        defaultCategoryId: 'daily',
+        defaultCategoryId: 'practical',
       );
 
       expect(settings.hasValidDefaults, isTrue);

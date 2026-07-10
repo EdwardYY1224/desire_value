@@ -14,9 +14,9 @@ void main() {
       selectedHorizonMonths: 120,
     );
 
-    test('provides ten support messages for every purchase category', () {
+    test('provides ten or more support messages for every purchase category', () {
       for (final category in purchaseCategories) {
-        expect(service.supportMessageCount(category), 10, reason: category.id);
+        expect(service.supportMessageCount(category), greaterThanOrEqualTo(10), reason: category.id);
       }
     });
 

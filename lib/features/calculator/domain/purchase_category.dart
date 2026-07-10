@@ -14,64 +14,41 @@ const defaultPurchaseCategoryId = 'impulse';
 
 const purchaseCategories = [
   PurchaseCategory(
-    id: 'daily',
-    label: 'Daily need',
+    id: 'practical',
+    label: 'Practical / 實用必需',
     description:
-        'A practical item for daily life. If it solves a real need, buying it can be reasonable.',
-  ),
-  PurchaseCategory(
-    id: 'health',
-    label: 'Health / wellbeing',
-    description:
-        'Something for health, sleep, movement, recovery, or basic wellbeing.',
-  ),
-  PurchaseCategory(
-    id: 'work',
-    label: 'Work / learning',
-    description:
-        'A tool or resource that should improve work, learning, or output.',
-  ),
-  PurchaseCategory(
-    id: 'replace_broken',
-    label: 'Replace broken item',
-    description:
-        'A replacement for something that no longer works or is no longer reliable.',
+        '日常生活、健康照護、工作學習或故障汰換的必需品。只要能解決真實痛點，就是合理支出。',
   ),
   PurchaseCategory(
     id: 'experience',
-    label: 'Experience / relationship',
+    label: 'Experience / 生活體驗',
     description:
-        'A purchase for travel, memories, relationships, or a shared life moment.',
+        '旅行、社交聚會或特別的生命體驗。在對的時期花錢買回憶是非常有價值的。',
   ),
   PurchaseCategory(
     id: 'reward_self',
-    label: 'Reward myself',
+    label: 'Reward / 犒賞自己',
     description:
-        'A planned reward or morale boost. Check whether it still fits your budget and frequency.',
-  ),
-  PurchaseCategory(
-    id: 'limited_time_hype',
-    label: 'Impulse / limited-time hype',
-    description:
-        'A sale, trend, deadline, or fear of missing out may be shaping the decision.',
+        '犒賞辛勞的計畫性獎勵。確認它符合預算頻率，讓享受的同時不會帶來新的壓力。',
   ),
   PurchaseCategory(
     id: 'impulse',
-    label: 'Emotional spending',
+    label: 'Impulse / 衝動購物',
     description:
-        'A mood-driven purchase. A short pause can help you decide with more clarity.',
-  ),
-  PurchaseCategory(
-    id: 'luxury',
-    label: 'Luxury upgrade',
-    description:
-        'An optional upgrade or high-price want. Compare alternatives so the choice stays intentional.',
+        '受促銷、跟風或當下情緒驅使的消費。暫停一下能幫你分清「想要」與「需要」。',
   ),
 ];
 
 PurchaseCategory purchaseCategoryById(String id) {
+  final mappedId = switch (id) {
+    'daily' || 'health' || 'work' || 'replace_broken' || 'practical' => 'practical',
+    'experience' => 'experience',
+    'reward_self' => 'reward_self',
+    'impulse' || 'limited_time_hype' || 'luxury' => 'impulse',
+    _ => 'impulse',
+  };
   return purchaseCategories.firstWhere(
-    (category) => category.id == id,
+    (category) => category.id == mappedId,
     orElse: () => purchaseCategories.firstWhere(
       (category) => category.id == defaultPurchaseCategoryId,
     ),

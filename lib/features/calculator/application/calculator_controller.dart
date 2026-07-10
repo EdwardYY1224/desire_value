@@ -10,6 +10,7 @@ class CalculatorState {
     this.priceInput = '',
     this.selectedCategoryId = defaultPurchaseCategoryId,
     this.selectedPresetId = 'sp500',
+    this.selectedPresetIds = const ['sp500'],
     this.selectedHorizonMonths = 120,
     this.customAnnualReturnInput = '8',
     this.monthlyContributionInput = '',
@@ -20,12 +21,17 @@ class CalculatorState {
   final String priceInput;
   final String selectedCategoryId;
   final String selectedPresetId;
+  final List<String> selectedPresetIds;
   final int selectedHorizonMonths;
   final String customAnnualReturnInput;
   final String monthlyContributionInput;
   final double inflationRate;
 
   InvestmentPreset get selectedPreset => investmentPresetById(selectedPresetId);
+
+  List<InvestmentPreset> get selectedPresets => selectedPresetIds
+      .map(investmentPresetById)
+      .toList(growable: false);
 
   PurchaseCategory get selectedCategory =>
       purchaseCategoryById(selectedCategoryId);
@@ -48,27 +54,43 @@ class CalculatorState {
     return double.tryParse(normalized) ?? 0;
   }
 
+  double annualReturnForPreset(InvestmentPreset preset) {
+    return preset.isCustom ? customAnnualReturn : preset.annualReturn;
+  }
+
   double get effectiveAnnualReturn {
-    return selectedPreset.isCustom
-        ? customAnnualReturn
-        : selectedPreset.annualReturn;
+    return annualReturnForPreset(selectedPreset);
   }
 
   bool get hasValidPrice => price > 0;
 
   bool get hasValidMonthlyContribution => monthlyContribution > 0;
 
-  FutureValueSimulation? get simulation {
+  FutureValueSimulation? simulationForPreset(InvestmentPreset preset) {
     if (!hasValidPrice) {
       return null;
     }
     return const FutureValueCalculator().simulate(
       presentValue: price,
-      preset: selectedPreset,
-      annualReturn: effectiveAnnualReturn,
+      preset: preset,
+      annualReturn: annualReturnForPreset(preset),
       selectedHorizonMonths: selectedHorizonMonths,
       inflationRate: inflationRate,
     );
+  }
+
+  FutureValueSimulation? get simulation {
+    return simulationForPreset(selectedPreset);
+  }
+
+  List<FutureValueSimulation> get simulations {
+    if (!hasValidPrice) {
+      return const [];
+    }
+    return selectedPresets
+        .map((preset) => simulationForPreset(preset))
+        .whereType<FutureValueSimulation>()
+        .toList(growable: false);
   }
 
   CalculatorState copyWith({
@@ -76,6 +98,7 @@ class CalculatorState {
     String? priceInput,
     String? selectedCategoryId,
     String? selectedPresetId,
+    List<String>? selectedPresetIds,
     int? selectedHorizonMonths,
     String? customAnnualReturnInput,
     String? monthlyContributionInput,
@@ -86,6 +109,7 @@ class CalculatorState {
       priceInput: priceInput ?? this.priceInput,
       selectedCategoryId: selectedCategoryId ?? this.selectedCategoryId,
       selectedPresetId: selectedPresetId ?? this.selectedPresetId,
+      selectedPresetIds: selectedPresetIds ?? this.selectedPresetIds,
       selectedHorizonMonths:
           selectedHorizonMonths ?? this.selectedHorizonMonths,
       customAnnualReturnInput:
@@ -114,7 +138,38 @@ class CalculatorController extends Notifier<CalculatorState> {
   }
 
   void selectPreset(String presetId) {
-    state = state.copyWith(selectedPresetId: presetId);
+    final nextPresetIds = state.selectedPresetIds.contains(presetId)
+        ? state.selectedPresetIds
+        : [...state.selectedPresetIds, presetId];
+    state = state.copyWith(
+      selectedPresetId: presetId,
+      selectedPresetIds: nextPresetIds,
+    );
+  }
+
+  void togglePreset(String presetId) {
+    if (state.selectedPresetIds.contains(presetId)) {
+      if (state.selectedPresetIds.length == 1) {
+        return;
+      }
+
+      final nextPresetIds = state.selectedPresetIds
+          .where((id) => id != presetId)
+          .toList(growable: false);
+      final nextPresetId = state.selectedPresetId == presetId
+          ? nextPresetIds.last
+          : state.selectedPresetId;
+      state = state.copyWith(
+        selectedPresetId: nextPresetId,
+        selectedPresetIds: nextPresetIds,
+      );
+      return;
+    }
+
+    state = state.copyWith(
+      selectedPresetId: presetId,
+      selectedPresetIds: [...state.selectedPresetIds, presetId],
+    );
   }
 
   void selectHorizon(int horizonMonths) {
@@ -136,6 +191,7 @@ class CalculatorController extends Notifier<CalculatorState> {
   }) {
     state = state.copyWith(
       selectedPresetId: presetId,
+      selectedPresetIds: [presetId],
       selectedHorizonMonths: horizonMonths,
       selectedCategoryId: categoryId,
     );

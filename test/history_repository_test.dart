@@ -77,7 +77,7 @@ void main() {
       expect(loaded.single.categoryId, 'impulse');
       expect(loaded.single.purposeId, isNull);
       expect(loaded.single.purposeName, isNull);
-      expect(loaded.single.categoryName, 'Emotional spending');
+      expect(loaded.single.categoryName, 'Impulse / 衝動購物');
       expect(loaded.single.horizonMonths, 120);
       expect(loaded.single.decision, 'saved');
     });

@@ -41,7 +41,7 @@ class CooldownScreen extends ConsumerWidget {
             simulation: displayEstimate?.simulation ?? simulation,
           );
     final isSupportiveCategory = switch (category.id) {
-      'daily' || 'health' || 'work' || 'replace_broken' => true,
+      'daily' || 'health' || 'work' || 'replace_broken' || 'practical' => true,
       _ => false,
     };
 

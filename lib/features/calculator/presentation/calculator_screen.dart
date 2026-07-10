@@ -1,8 +1,10 @@
 import 'package:desire_value/core/formatting/money_formatter.dart';
+import 'package:desire_value/core/sharing/native_share.dart';
 import 'package:desire_value/features/calculator/application/calculator_controller.dart';
 import 'package:desire_value/features/calculator/application/emotional_message_service.dart';
 import 'package:desire_value/features/calculator/application/naval_reflection_service.dart';
 import 'package:desire_value/features/calculator/application/return_profile_controller.dart';
+import 'package:desire_value/features/calculator/application/share_result_service.dart';
 import 'package:desire_value/features/calculator/domain/estimate_mode.dart';
 import 'package:desire_value/features/calculator/domain/future_value_calculator.dart';
 import 'package:desire_value/features/calculator/domain/future_value_simulation.dart';
@@ -47,7 +49,7 @@ class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
         historyCount >= 5;
 
     final calculator = ref.watch(calculatorProvider);
-    final simulation = calculator.simulation;
+    final simulations = calculator.simulations;
     final returnProfiles = ref
         .watch(returnProfilePackageProvider)
         .maybeWhen(data: (package) => package, orElse: () => null);
@@ -57,23 +59,24 @@ class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
     final messageService = const EmotionalMessageService();
     final navalReflectionService = const NavalReflectionService();
     final actionService = const SuggestedPurchaseActionService();
+    final displayEstimates = {
+      for (final simulation in simulations)
+        simulation.preset.id: _buildDisplayEstimateForSimulation(
+          baseline: simulation,
+          returnProfiles: returnProfiles,
+        ),
+    };
     final activeReturnProfile = returnProfiles?.profileForPreset(
       calculator.selectedPresetId,
     );
-    final requestedEstimateMode = calculator.selectedPreset.isCustom
-        ? EstimateMode.custom
-        : EstimateMode.historical;
-    final canBuildEstimate =
-        simulation != null &&
-        (calculator.selectedPreset.isCustom || activeReturnProfile != null);
-    final displayEstimate = !canBuildEstimate
-        ? null
-        : const HistoricalEstimateService().build(
-            baseline: simulation,
-            requestedMode: requestedEstimateMode,
-            profile: activeReturnProfile,
-          );
+    final primarySimulation = calculator.simulation;
+    final displayEstimate = displayEstimates[calculator.selectedPresetId];
     final displaySimulation = displayEstimate?.simulation;
+    final comparisonSimulations = [
+      for (final presetId in calculator.selectedPresetIds)
+        if (displayEstimates[presetId] != null)
+          displayEstimates[presetId]!.simulation,
+    ];
 
     if (!_appliedSettings && settings != null && settings.hasValidDefaults) {
       _appliedSettings = true;
@@ -127,7 +130,8 @@ class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
                   ? const _EmptyResult()
                   : _ResultPanel(
                       productName: calculator.productName,
-                      baselineSimulation: simulation!,
+                      baselineSimulation: primarySimulation!,
+                      comparisonSimulations: comparisonSimulations,
                       displayEstimate: displayEstimate,
                       suggestedAction: actionService.build(
                         category: calculator.selectedCategory,
@@ -238,6 +242,13 @@ class _InputPanel extends ConsumerWidget {
             const SizedBox(height: 16),
             const _SectionLabel(title: 'Investment return source'),
             const SizedBox(height: 8),
+            Text(
+              'Select one or more sources to compare on the chart.',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -245,12 +256,12 @@ class _InputPanel extends ConsumerWidget {
                 for (final preset in investmentPresets)
                   ChoiceChip(
                     label: Text(preset.name),
-                    selected: calculator.selectedPresetId == preset.id,
-                    onSelected: (_) => controller.selectPreset(preset.id),
+                    selected: calculator.selectedPresetIds.contains(preset.id),
+                    onSelected: (_) => controller.togglePreset(preset.id),
                   ),
               ],
             ),
-            if (calculator.selectedPreset.isCustom) ...[
+            if (calculator.selectedPresets.any((preset) => preset.isCustom)) ...[
               const SizedBox(height: 12),
               _CustomReturnInput(
                 value: calculator.customAnnualReturnInput,
@@ -300,58 +311,21 @@ class _ReasonChoices extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
       children: [
-        for (final group in _reasonGroups) ...[
-          Text(group.label, style: Theme.of(context).textTheme.labelSmall),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final categoryId in group.categoryIds)
-                Builder(
-                  builder: (context) {
-                    final category = purchaseCategoryById(categoryId);
-                    return ChoiceChip(
-                      avatar: Icon(_categoryIcon(category.id), size: 18),
-                      label: Text(category.label),
-                      selected: selectedCategoryId == category.id,
-                      onSelected: (_) => onSelected(category.id),
-                    );
-                  },
-                ),
-            ],
+        for (final category in purchaseCategories)
+          ChoiceChip(
+            avatar: Icon(_categoryIcon(category.id), size: 18),
+            label: Text(category.label),
+            selected: selectedCategoryId == category.id,
+            onSelected: (_) => onSelected(category.id),
           ),
-          const SizedBox(height: 10),
-        ],
       ],
     );
   }
 }
-
-class _ReasonGroup {
-  const _ReasonGroup({required this.label, required this.categoryIds});
-
-  final String label;
-  final List<String> categoryIds;
-}
-
-const _reasonGroups = [
-  _ReasonGroup(
-    label: 'Practical / 實用需要',
-    categoryIds: ['daily', 'health', 'work', 'replace_broken'],
-  ),
-  _ReasonGroup(
-    label: 'Life / 生活裡在乎的事',
-    categoryIds: ['experience', 'reward_self'],
-  ),
-  _ReasonGroup(
-    label: 'Pause / 先放慢一下',
-    categoryIds: ['limited_time_hype', 'impulse', 'luxury'],
-  ),
-];
 
 class _CustomReturnInput extends ConsumerStatefulWidget {
   const _CustomReturnInput({required this.value, required this.onChanged});
@@ -684,10 +658,24 @@ _CompoundAnnualReturn _compoundAnnualReturn({
   );
 }
 
+DisplayEstimate _buildDisplayEstimateForSimulation({
+  required FutureValueSimulation baseline,
+  required ReturnProfilePackage? returnProfiles,
+}) {
+  return const HistoricalEstimateService().build(
+    baseline: baseline,
+    requestedMode: baseline.preset.isCustom
+        ? EstimateMode.custom
+        : EstimateMode.historical,
+    profile: returnProfiles?.profileForPreset(baseline.preset.id),
+  );
+}
+
 class _ResultPanel extends ConsumerWidget {
   const _ResultPanel({
     required this.productName,
     required this.baselineSimulation,
+    required this.comparisonSimulations,
     required this.displayEstimate,
     required this.suggestedAction,
     required this.primaryMessage,
@@ -699,6 +687,7 @@ class _ResultPanel extends ConsumerWidget {
 
   final String productName;
   final FutureValueSimulation baselineSimulation;
+  final List<FutureValueSimulation> comparisonSimulations;
   final DisplayEstimate displayEstimate;
   final SuggestedPurchaseAction suggestedAction;
   final String primaryMessage;
@@ -714,6 +703,7 @@ class _ResultPanel extends ConsumerWidget {
     final category = calculator.selectedCategory;
     final cooldownLabel = _cooldownLabel(category.id);
     final simulation = displayEstimate.simulation;
+    final shareService = const ShareResultService();
     final conclusion =
         'If you invest this instead, it could become ${MoneyFormatter.twd(simulation.selectedFutureValue)} '
         'in ${simulation.selectedHorizonWords} with ${simulation.preset.name}.';
@@ -781,8 +771,32 @@ class _ResultPanel extends ConsumerWidget {
             const SizedBox(height: 18),
             SizedBox(
               height: 140,
-              child: GrowthChart(simulation: simulation, compact: true),
+              child: GrowthChart(
+                simulations: comparisonSimulations,
+                compact: true,
+                highlightPresetId: simulation.preset.id,
+              ),
             ),
+            if (comparisonSimulations.length > 1) ...[
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (var i = 0; i < comparisonSimulations.length; i++)
+                    _ComparisonChip(
+                      simulation: comparisonSimulations[i],
+                      color: growthChartSeriesColor(
+                        Theme.of(context).colorScheme,
+                        i,
+                      ),
+                      isPrimary:
+                          comparisonSimulations[i].preset.id ==
+                          simulation.preset.id,
+                    ),
+                ],
+              ),
+            ],
             if (displayEstimate.isHistorical) ...[
               const SizedBox(height: 8),
               Text(
@@ -856,6 +870,37 @@ class _ResultPanel extends ConsumerWidget {
                   icon: const Icon(Icons.do_not_disturb_on_rounded),
                   label: const Text('Skip'),
                 ),
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    final shareContent = shareService.build(
+                      productName: productName,
+                      simulation: simulation,
+                    );
+                    final shared = await shareText(
+                      title: shareContent.title,
+                      text: shareContent.text,
+                      url: shareContent.url,
+                    );
+                    if (!shared) {
+                      await Clipboard.setData(
+                        ClipboardData(text: shareContent.text),
+                      );
+                    }
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            shared
+                                ? 'Share sheet opened.'
+                                : 'Share text copied to clipboard.',
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                  icon: const Icon(Icons.ios_share_rounded),
+                  label: const Text('Share'),
+                ),
                 TextButton.icon(
                   onPressed: () => context.push('/details'),
                   icon: const Icon(Icons.show_chart_rounded),
@@ -874,6 +919,53 @@ class _ResultPanel extends ConsumerWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _ComparisonChip extends StatelessWidget {
+  const _ComparisonChip({
+    required this.simulation,
+    required this.color,
+    required this.isPrimary,
+  });
+
+  final FutureValueSimulation simulation;
+  final Color color;
+  final bool isPrimary;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: isPrimary
+            ? color.withValues(alpha: 0.12)
+            : colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(
+          color: isPrimary ? color : color.withValues(alpha: 0.35),
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            '${simulation.preset.name} ${MoneyFormatter.twd(simulation.selectedFutureValue)}',
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              fontWeight: isPrimary ? FontWeight.w700 : FontWeight.w500,
+            ),
+          ),
+        ],
       ),
     );
   }
