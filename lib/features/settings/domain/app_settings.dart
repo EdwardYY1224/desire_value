@@ -4,7 +4,7 @@ import 'package:desire_value/features/calculator/domain/investment_preset.dart';
 class AppSettings {
   const AppSettings({
     this.defaultPresetId = 'sp500',
-    this.defaultHorizonMonths = 120,
+    this.defaultHorizonMonths = 36,
     this.defaultCategoryId = '',
     this.showHistoricalData = true,
   });

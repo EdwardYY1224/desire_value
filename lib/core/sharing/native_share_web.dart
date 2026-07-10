@@ -1,26 +1,24 @@
-import 'dart:html' as html;
-import 'dart:js_util' as js_util;
+import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
+
+import 'package:web/web.dart' as web;
 
 Future<bool> shareText({
   required String title,
   required String text,
   String? url,
 }) async {
-  final navigator = html.window.navigator;
-  if (!js_util.hasProperty(navigator, 'share')) {
+  final navigator = web.window.navigator;
+  if (!(navigator as JSObject).has('share')) {
     return false;
   }
 
-  final data = js_util.jsify({
-    'title': title,
-    'text': text,
-    if (url != null) 'url': url,
-  });
+  final data = url == null
+      ? web.ShareData(title: title, text: text)
+      : web.ShareData(title: title, text: text, url: url);
 
   try {
-    await js_util.promiseToFuture<void>(
-      js_util.callMethod(navigator, 'share', [data]),
-    );
+    await navigator.share(data).toDart;
     return true;
   } catch (_) {
     return false;

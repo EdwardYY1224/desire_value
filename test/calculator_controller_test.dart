@@ -4,53 +4,35 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('CalculatorController', () {
-    test('toggles selected presets while keeping one active source', () {
+    test('selects a single active return source', () {
       final container = ProviderContainer();
       addTearDown(container.dispose);
 
       final notifier = container.read(calculatorProvider.notifier);
 
-      notifier.togglePreset('nasdaq');
+      expect(container.read(calculatorProvider).selectedPresetId, 'sp500');
 
-      var state = container.read(calculatorProvider);
-      expect(state.selectedPresetIds, ['sp500', 'nasdaq']);
-      expect(state.selectedPresetId, 'nasdaq');
+      notifier.selectPreset('nasdaq');
+      expect(container.read(calculatorProvider).selectedPresetId, 'nasdaq');
 
-      notifier.togglePreset('sp500');
-
-      state = container.read(calculatorProvider);
-      expect(state.selectedPresetIds, ['nasdaq']);
-      expect(state.selectedPresetId, 'nasdaq');
-
-      notifier.togglePreset('nasdaq');
-
-      state = container.read(calculatorProvider);
-      expect(state.selectedPresetIds, ['nasdaq']);
-      expect(state.selectedPresetId, 'nasdaq');
+      notifier.selectPreset('vt');
+      expect(container.read(calculatorProvider).selectedPresetId, 'vt');
     });
 
-    test('builds one simulation per selected preset', () {
+    test('builds a simulation for the selected preset and horizon', () {
       final container = ProviderContainer();
       addTearDown(container.dispose);
 
       final notifier = container.read(calculatorProvider.notifier);
       notifier.updatePrice('10000');
-      notifier.togglePreset('vt');
+      notifier.selectPreset('vt');
 
       final state = container.read(calculatorProvider);
-      final simulations = state.simulations;
+      final simulation = state.simulation;
 
-      expect(simulations.map((simulation) => simulation.preset.id), [
-        'sp500',
-        'vt',
-      ]);
-      expect(
-        simulations.every(
-          (simulation) =>
-              simulation.selectedHorizonMonths == state.selectedHorizonMonths,
-        ),
-        isTrue,
-      );
+      expect(simulation, isNotNull);
+      expect(simulation!.preset.id, 'vt');
+      expect(simulation.selectedHorizonMonths, state.selectedHorizonMonths);
     });
   });
 }

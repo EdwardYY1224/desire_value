@@ -16,24 +16,19 @@ class DetailChartScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final calculator = ref.watch(calculatorProvider);
-    final simulations = calculator.simulations;
+    final simulation = calculator.simulation;
     final returnProfiles = ref
         .watch(returnProfilePackageProvider)
         .maybeWhen(data: (package) => package, orElse: () => null);
-    final estimates = [
-      for (final simulation in simulations)
-        _buildDisplayEstimateForSimulation(
-          baseline: simulation,
-          returnProfiles: returnProfiles,
-        ),
-    ];
-    final primaryEstimate = estimates.isEmpty
+    final primaryEstimate = simulation == null
         ? null
-        : estimates.firstWhere(
-            (estimate) =>
-                estimate.simulation.preset.id == calculator.selectedPresetId,
-            orElse: () => estimates.first,
+        : _buildDisplayEstimateForSimulation(
+            baseline: simulation,
+            returnProfiles: returnProfiles,
           );
+    final estimates = primaryEstimate == null
+        ? const <DisplayEstimate>[]
+        : [primaryEstimate];
 
     return Scaffold(
       appBar: AppBar(title: const Text('Simulation details')),
@@ -50,12 +45,12 @@ class DetailChartScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Selected return sources',
+                            'Return source',
                             style: Theme.of(context).textTheme.headlineSmall,
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            'Focused source: ${primaryEstimate.simulation.preset.name}. The chart overlays every selected source for the same purchase amount and horizon.',
+                            'Projection for ${primaryEstimate.simulation.preset.name} at the same purchase amount and horizon.',
                           ),
                           const SizedBox(height: 18),
                           SizedBox(

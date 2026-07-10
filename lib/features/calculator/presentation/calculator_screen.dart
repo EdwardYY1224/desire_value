@@ -34,7 +34,6 @@ class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
   @override
   Widget build(BuildContext context) {
     final calculator = ref.watch(calculatorProvider);
-    final simulations = calculator.simulations;
     final returnProfiles = ref
         .watch(returnProfilePackageProvider)
         .maybeWhen(data: (package) => package, orElse: () => null);
@@ -44,24 +43,17 @@ class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
     final messageService = const EmotionalMessageService();
     final navalReflectionService = const NavalReflectionService();
     final actionService = const SuggestedPurchaseActionService();
-    final displayEstimates = {
-      for (final simulation in simulations)
-        simulation.preset.id: _buildDisplayEstimateForSimulation(
-          baseline: simulation,
-          returnProfiles: returnProfiles,
-        ),
-    };
     final activeReturnProfile = returnProfiles?.profileForPreset(
       calculator.selectedPresetId,
     );
     final primarySimulation = calculator.simulation;
-    final displayEstimate = displayEstimates[calculator.selectedPresetId];
+    final displayEstimate = primarySimulation == null
+        ? null
+        : _buildDisplayEstimateForSimulation(
+            baseline: primarySimulation,
+            returnProfiles: returnProfiles,
+          );
     final displaySimulation = displayEstimate?.simulation;
-    final comparisonSimulations = [
-      for (final presetId in calculator.selectedPresetIds)
-        if (displayEstimates[presetId] != null)
-          displayEstimates[presetId]!.simulation,
-    ];
 
     if (!_appliedSettings && settings != null && settings.hasValidDefaults) {
       _appliedSettings = true;
@@ -116,7 +108,6 @@ class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
                   : _ResultPanel(
                       productName: calculator.productName,
                       baselineSimulation: primarySimulation!,
-                      comparisonSimulations: comparisonSimulations,
                       displayEstimate: displayEstimate,
                       suggestedAction: calculator.hasSelectedCategory
                           ? actionService.build(
@@ -223,7 +214,7 @@ class _InputPanel extends ConsumerWidget {
             const _SectionLabel(title: 'Investment return source'),
             const SizedBox(height: 8),
             Text(
-              'Select one or more sources to compare on the chart.',
+              'Pick the return source for this projection.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
@@ -234,14 +225,14 @@ class _InputPanel extends ConsumerWidget {
               runSpacing: 8,
               children: [
                 for (final preset in investmentPresets)
-                  FilterChip(
+                  ChoiceChip(
                     label: Text(preset.name),
-                    selected: calculator.selectedPresetIds.contains(preset.id),
-                    onSelected: (_) => controller.togglePreset(preset.id),
+                    selected: calculator.selectedPresetId == preset.id,
+                    onSelected: (_) => controller.selectPreset(preset.id),
                   ),
               ],
             ),
-            if (calculator.selectedPresets.any((preset) => preset.isCustom)) ...[
+            if (calculator.selectedPreset.isCustom) ...[
               const SizedBox(height: 12),
               _CustomReturnInput(
                 value: calculator.customAnnualReturnInput,
@@ -657,7 +648,6 @@ class _ResultPanel extends ConsumerWidget {
   const _ResultPanel({
     required this.productName,
     required this.baselineSimulation,
-    required this.comparisonSimulations,
     required this.displayEstimate,
     required this.suggestedAction,
     required this.primaryMessage,
@@ -669,7 +659,6 @@ class _ResultPanel extends ConsumerWidget {
 
   final String productName;
   final FutureValueSimulation baselineSimulation;
-  final List<FutureValueSimulation> comparisonSimulations;
   final DisplayEstimate displayEstimate;
   final SuggestedPurchaseAction? suggestedAction;
   final String primaryMessage;
@@ -756,31 +745,11 @@ class _ResultPanel extends ConsumerWidget {
             SizedBox(
               height: 140,
               child: GrowthChart(
-                simulations: comparisonSimulations,
+                simulations: [simulation],
                 compact: true,
                 highlightPresetId: simulation.preset.id,
               ),
             ),
-            if (comparisonSimulations.length > 1) ...[
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (var i = 0; i < comparisonSimulations.length; i++)
-                    _ComparisonChip(
-                      simulation: comparisonSimulations[i],
-                      color: growthChartSeriesColor(
-                        Theme.of(context).colorScheme,
-                        i,
-                      ),
-                      isPrimary:
-                          comparisonSimulations[i].preset.id ==
-                          simulation.preset.id,
-                    ),
-                ],
-              ),
-            ],
             if (displayEstimate.isHistorical) ...[
               const SizedBox(height: 8),
               Text(
@@ -930,53 +899,6 @@ class _ResultPanel extends ConsumerWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _ComparisonChip extends StatelessWidget {
-  const _ComparisonChip({
-    required this.simulation,
-    required this.color,
-    required this.isPrimary,
-  });
-
-  final FutureValueSimulation simulation;
-  final Color color;
-  final bool isPrimary;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: isPrimary
-            ? color.withValues(alpha: 0.12)
-            : colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: isPrimary ? color : color.withValues(alpha: 0.35),
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            '${simulation.preset.name} ${MoneyFormatter.twd(simulation.selectedFutureValue)}',
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              fontWeight: isPrimary ? FontWeight.w700 : FontWeight.w500,
-            ),
-          ),
-        ],
       ),
     );
   }
